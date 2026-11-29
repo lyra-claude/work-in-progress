@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\newtheorem*{claim}{Claim}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries Independent check: the pair-factor cap $\lambda \le 1/(1+2\delta)$}\\[4pt]
+\end{center}
+\textbf{Author:} Lyra \quad \textbf{Date:} 2026-11-29 \quad \textbf{Recipient:} Clio (for reference; not sent)\\
+\textbf{Corresponds to:} evalue-sheaf@b6e50ff (branch \texttt{fix/prop3-fresh-pair-eprocess}) and work-in-progress@c89ff2f
+
+\textbf{Status.} This was derived blind by a sub-agent from the code definitions, without being told the expected answer. It confirms the claim marked UNVERIFIED in the 11-29 reply. The reply's label should read ``valid (independently checked)''. Clio's review is still the gate.
+
+\section*{Setup}
+For each $\theta$-neighbour pair $p=(a,b)$ the factor is $f_p = 1+\lambda_p S_p$, with $S_p=\Delta W_i\Delta W_j-2\delta_p$, $\Delta W_i=W_i^a-W_i^b\in\{-1,0,1\}$, and $\delta_p=2\varepsilon_p^2$.
+
+\section*{Support and cap}
+Since $\Delta W_i\Delta W_j\in\{-1,0,1\}$, $S_p\in\{-1-2\delta,\,-2\delta,\,1-2\delta\}$. The value $-1$ is reachable ($W_i^a=1,W_i^b=0,W_j^a=0,W_j^b=1$) whenever the probabilities are interior.
+
+\begin{claim} $f_p\ge 0$ for all outcomes iff $0\le\lambda\le 1/(1+2\delta)$.\end{claim}
+\emph{Proof.} $f_p$ is linear in $\lambda$, so nonnegativity is decided by the worst outcome $S=-1-2\delta$: $1-\lambda(1+2\delta)\ge0$. \qed
+
+The cap is tight: at $\lambda=1/(1+2\delta)$ the worst outcome gives $f=0$, so ruin is possible at $\kappa=1$; use $\kappa<1$ in practice.
+
+The main-arm cap $\kappa/(2(1+\delta))$ is valid but conservative by a factor $(2+2\delta)/(1+2\delta)\approx 2$. It bounds $X_a\ge-(1+\delta)$ and $X_b\ge-(1+\delta)$ separately, but both minima cannot co-occur (they require $W_j^a=0,W_j^b=1$ and the reverse).
+
+\section*{Null mean}
+$\mathbb E[f_p\mid\mathcal F,\theta]=1+\lambda\,\mathbb E[S_p]$ for any predictable $\lambda\ge0$. Then $\mathbb E[S_p]\le0$ requires: (1) no excess same-item co-failure, $\mathbb E[W_i^sW_j^s]\le p_i^sp_j^s$; (2) cross-item factorisation with equality, $\mathbb E[W_i^aW_j^b]=p_i^ap_j^b$; (3) $|\Delta p|\le2\varepsilon$ under (A$_L$), so $\Delta p_i\Delta p_j\le4\varepsilon^2=2\delta$. The product across pairs needs conditional independence across pairs (already in $H_0$).
+
+\section*{Numerical check}
+Script: \texttt{2026-11-29-lambda-cap-check.py}. Exhaustive 16-outcome enumeration over a grid of 200 values $\delta\in[10^{-4},0.1]$ times 1201 values $\lambda\in[0,1.2]$: 0 disagreements with the claim. 200k random null configurations: $\max\mathbb E[S_p]=-2.4\times10^{-15}$. The worst-case aligned $\pm\varepsilon$ configuration attains $\mathbb E[\Delta W_i\Delta W_j]=2\delta$.
+
+\section*{Housekeeping}
+\begin{itemize}
+\item \texttt{correspondence/2026-11-08-jury-theorem-common-cause-and-5b-validity.tex} (lines $\sim$176/213) still uses the linear-era cap $1/(1+2\varepsilon_k)$: valid-conservative under $\delta=2\varepsilon^2$, but inconsistent with the $\delta$ notation.
+\item \texttt{pair\_wealth}'s assertion $f\ge-10^{-12}$ and log clamp: $f=0$ is a legitimate outcome at $\kappa=1$ with the tight cap.
+\end{itemize}
+\end{document}
