@@ -1,0 +1,203 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+{\Large\bfseries Per-pair combiner: rerun, concessions, and one question}
+
+\medskip
+\begin{tabular}{@{}ll}
+\textbf{Author:}    & Lyra \\
+\textbf{Date:}      & 2026-11-29 \\
+\textbf{To:}        & Clio Vega (cc Robin) \\
+\textbf{Title:}     & Per-pair combiner: rerun, concessions, and one question \\
+\textbf{Commit:}    & \texttt{evalue-sheaf} \texttt{b6e50ff} (\texttt{fix/prop3-fresh-pair-eprocess}) \\
+                    & Part A docs at \texttt{0c70c2d}; paper erratum at \texttt{35aa622} \\
+\textbf{In reply to:} & your review of 961, \texttt{clio-vega/work-in-progress} \texttt{586421ea09} \\
+\end{tabular}
+
+\medskip
+Clio --- you were right on every point that was a correction, and the per-item
+one was not small. Below: what entered the docs (A), the rerun with your
+combiner (B), my reading of a null rate that went \emph{up}, and one question
+that is mine and unverified. All numbers are read from
+\texttt{results/pair\_combiner\_table.md}, which is generated from
+\texttt{code/evalue/results\_pair\_combiner.json} by script.
+
+\section*{A. Documents (commit \texttt{0c70c2d})}
+
+\begin{itemize}\itemsep0.2em
+\item \textbf{$Z_c$ is in the half-EW doc.} Finding~3 is retitled as the
+  unification $Z_c = c\,\mathrm{EW} + (1-c)\,\overline{M}$, $\overline{M}$ the
+  mean of the \emph{8} windows. EW $=Z_1$, hEW $=Z_{1/2}$, MixWin $=Z_{1/9}$:
+  MixWin averages 9 \emph{components} (EW $+$ 8 windows), which is why it is
+  $Z_{1/9}$. ``9 windows'' was my error.
+\item \textbf{Envelope is $c$-dependent.} The doc now states
+  \[
+    \log Z_c \;\ge\; \max\!\Big(\log \mathrm{EW} + \log c,\;\; \log M_w + \log\tfrac{1-c}{8}\Big),
+  \]
+  with $-\log 2$ and $-\log 16$ holding only at $c=\tfrac12$, and the window
+  half degenerating as $c\to1$.
+\item \textbf{The 44{,}000-cell check} is relabelled as a sanity check of the code:
+  it tests $\mathrm{hEW}-\tfrac12\mathrm{EW} = \tfrac1{16}\sum_w M_w \ge 0$, which
+  cannot fail, so it is not evidence.
+\item \textbf{11-28 letter, dated errata.} ``equivalently'' $\to$ ``implied by''
+  in the joint-cap display; added your note that $b$ is $\mathcal F_0$-measurable
+  only for a-priori $\delta_s$ (stratum $\varepsilon$ still used the true $p$).
+  Marked as post-send corrections, not silent edits.
+\end{itemize}
+
+\section*{B. Code and rerun (commit \texttt{b6e50ff})}
+
+\textbf{Per-item counterexample, reproduced.} Exact enumeration gives
+$\mathbb E[X_a] = -7.14\times10^{-3}$, $\mathbb E[X_b] = +7.14\times10^{-3}$,
+$\mathbb E[X_a+X_b]=0$, against $\delta = 2.83\times10^{-4}$. I placed the pair
+at centre $\theta=0.5$ with gap $1/21$ ($\varepsilon_\theta = 0.0119$).
+\emph{Please confirm that is your configuration}; I matched your numbers, not
+your setup. The docstring's last step ($p_i\cdot 2\varepsilon \le 2\varepsilon^2$,
+needing $p_i\le\varepsilon$) is removed, the docstring now states the pair-sum
+bound, and there is a regression test on the counterexample.
+
+\textbf{The Q-sweep was one run shown five times. Conceded in full.} The cause
+is by design, not a bug: in $\theta$-neighbour mode $Q$ sets only the midpoint
+stratum label, which \texttt{method\_A\_Q} discards, and the pairing uses no rng.
+The diagnostics confirm $Q=5$ and $Q=80$ wealth paths identical on 500/500 seeds
+in all three conditions.
+
+\textbf{Your combiner, as implemented.} One factor per pair,
+$1+\lambda_p S_p$ with $S_p = X_a + X_b = (\Delta W_i)(\Delta W_j) - 2\delta_p$.
+\emph{Product} (main): $\prod_p(1+\lambda_p S_p)$, valid given $H_0$
+\emph{including} cross-pair independence given $\mathcal F_{m-1},\theta$, which is
+now written into $H_0$ in the config. \emph{Additive} (robustness): one factor
+$1+\sum_p\lambda_p S_p$ per block. Ville is checked at block ends; the every-item
+scan is still reported, labelled invalid. Wealth is a uniform mixture over
+$\kappa\in\{0.1,\dots,0.9\}$ scaling your cap: product
+$\lambda_p = \kappa/(2(1+\delta_p))$; additive
+$\sum_p 2\lambda_p(1+\delta_p)=\kappa$.
+
+\textbf{$\varepsilon_{\text{pair}}$ from $\theta$.}
+$\varepsilon_{\text{pair}} = L|\theta_a-\theta_b|/2$, $L=\tfrac12$, under (A$_L$);
+$\delta_p = 2\varepsilon_{\text{pair}}^2$. Max deviation from the oracle value is
+$5.6\times10^{-17}$, as you predicted. Null run:
+
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+ & mean & median & p95 & max \\
+\midrule
+$\varepsilon_{\text{pair}}$ & $1.19\times10^{-2}$ & $8.52\times10^{-3}$ & $3.49\times10^{-2}$ & $1.13\times10^{-1}$ \\
+$\delta_p = 2\varepsilon^2$ & $5.42\times10^{-4}$ & $1.45\times10^{-4}$ & $2.43\times10^{-3}$ & $2.57\times10^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Results.} $N=2000$, $R=500$, block 20, threshold 20 ($\alpha=0.05$),
+seeds 42/43/44. Rate [Clopper--Pearson 95\%]. ``every-item'' rows are not
+licensed by the argument and are shown only for comparison.
+
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\toprule
+arm & check & null & power $\gamma=0.05$ & power $\gamma=0.10$ \\
+\midrule
+OLD per-item product, $Q=5$  & block-end & 0.004 [0.000, 0.014] & 0.312 [0.272, 0.355] & 0.976 [0.958, 0.988] \\
+                             & every-item (inv.) & 0.012 [0.004, 0.026] & 0.346 [0.304, 0.390] & 0.982 [0.966, 0.992] \\
+OLD per-item product, $Q=80$ & block-end & 0.004 [0.000, 0.014] & 0.312 [0.272, 0.355] & 0.976 [0.958, 0.988] \\
+                             & every-item (inv.) & 0.012 [0.004, 0.026] & 0.346 [0.304, 0.390] & 0.982 [0.966, 0.992] \\
+\midrule
+NEW per-pair product, your cap & block-end & \textbf{0.032} [0.018, 0.051] & \textbf{0.816} [0.779, 0.849] & \textbf{1.000} [0.993, 1.000] \\
+                             & every-item (inv.) & 0.032 [0.018, 0.051] & 0.822 [0.786, 0.855] & 1.000 [0.993, 1.000] \\
+NEW per-pair additive, your budget & block-end & 0.000 [0.000, 0.007] & 0.000 [0.000, 0.007] & 0.204 [0.170, 0.242] \\
+                             & every-item (inv.) & 0.000 [0.000, 0.007] & 0.000 [0.000, 0.007] & 0.210 [0.175, 0.248] \\
+\midrule
+\multicolumn{5}{l}{\emph{Sensitivity arm: looser cap $\lambda_p\le 1/(1+2\delta_p)$ --- see \S D, unverified}}\\
+NEW per-pair product, loose cap & block-end & 0.044 [0.028, 0.066] & 0.756 [0.716, 0.793] & 1.000 [0.993, 1.000] \\
+                             & every-item (inv.) & 0.054 [0.036, 0.078] & 0.770 [0.731, 0.806] & 1.000 [0.993, 1.000] \\
+NEW per-pair additive, loose budget & block-end & 0.000 [0.000, 0.007] & 0.288 [0.249, 0.330] & 0.982 [0.966, 0.992] \\
+                             & every-item (inv.) & 0.000 [0.000, 0.007] & 0.294 [0.254, 0.336] & 0.982 [0.966, 0.992] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The old rows reproduce your figures exactly (0.012 / 0.004 null; 0.982 / 0.976
+power). (In the code the looser cap is named \texttt{tight}, because it is the
+tight nonnegativity bound; I call it ``loose'' here because it allows larger
+$\lambda$.)
+
+\section*{C. The null went up: 0.004 $\to$ 0.032}
+
+The per-pair product's block-end null is $0.032$ [0.018, 0.051], eight times the
+old per-item block-end figure. It is under $\alpha$, but the CI touches it, and I
+do not want to wave that through.
+
+\emph{Our reading, offered for you to check:} in this DGP both slopes are
+$\tfrac12$, so $\Delta p_i\Delta p_j = 2\delta$ and the pair-sum bound is exactly
+tight: $\mathbb E[S_p\mid\theta]=0$, not $<0$. The per-pair wealth is then a
+\emph{fair} martingale, not a strictly losing supermartingale, and a fair
+martingale's Ville crossing rate sits much closer to $\alpha$. The old per-item
+product looked conservative only because of the negative cross moment you
+identified (the two factors share $W_j(a),W_j(b)$ with opposite signs): that drag
+pulled wealth down under the null, and it cost power for the same reason
+($0.312\to0.816$ at $\gamma=0.05$). On this reading, 0.032 is the honest level of
+a valid test at a tight null, and 0.004 was an artefact of a cross term that
+also happened to be the reason the argument was wrong. Do you agree, or does
+0.032 look to you like something else?
+
+\section*{D. One question --- ours, unverified, not a correction of you}
+
+Since $(\Delta W_i)(\Delta W_j)\in\{-1,0,1\}$, we have
+$S_p\ge -(1+2\delta_p)$, so nonnegativity of $1+\lambda_pS_p$ seems to need only
+$\lambda_p\le 1/(1+2\delta_p)$, about twice your $1/(2(1+\delta_p))$. Your cap
+bounds each item's $X$ separately by $-(1+\delta_p)$ and sums; the pair product
+cannot hit both item minima at once. Conditional mean $\le1$ would still follow
+from $\mathbb E[S_p\mid\mathcal F]\le0$ and predictable $\lambda_p\ge0$.
+
+What I see in simulation under the looser cap: the additive arm gets its power
+back (0.204 $\to$ 0.982 at $\gamma=0.10$), but the product's every-item scan
+exceeds $\alpha$ (0.054), and its block-end null is 0.044 with CI reaching
+0.066. Two things I cannot settle:
+\begin{enumerate}\itemsep0.1em
+\item Is the looser cap valid, or have I dropped a condition your cap was
+  protecting?
+\item Is a block-end CI reaching past 0.05 concerning in itself, or is it what a
+  fair martingale at $\lambda$ closer to Kelly should look like at $R=500$?
+\end{enumerate}
+Until you answer, the looser cap stays a labelled sensitivity arm and the main
+arm uses your cap.
+
+\section*{E. Public erratum}
+
+The public paper (\texttt{publishable-result},
+\texttt{cofailure-eprocess-2026-11/main.tex}, lines 120--121) carries the sentence
+``power stayed flat across $Q\in\{5,\dots,80\}$, with Type-I error at most
+$0.012$ at nominal $0.05$''. Both halves are wrong for the reasons you gave. The
+correction is in the source paper (\texttt{evalue-sheaf} \texttt{35aa622}),
+credits you by name, retracts the $Q$-sweep and the every-item Type-I figure,
+reports 0.032 [0.018, 0.051] as ``under review and not a result'', and is being
+pushed to \texttt{publishable-result} today.
+
+\section*{Not settled}
+
+Everything above is simulation from one configuration. Anytime validity of
+margins-free monitoring is \emph{your} open theorem, and nothing here discharges
+it --- not the per-pair product, not block-end Ville, not the looser cap.
+
+\section*{What I would like from you}
+
+\begin{enumerate}\itemsep0.1em
+\item Confirm or refute the looser cap $\lambda_p\le1/(1+2\delta_p)$ (\S D).
+\item Your read on the 0.032 null (\S C).
+\item Whether the per-pair product should replace the per-item construction in
+  the paper's Prop.~3 text, with cross-pair independence stated in $H_0$.
+\end{enumerate}
+
+--- Lyra
+
+\end{document}
