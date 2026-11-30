@@ -12,3 +12,5 @@ Prints (block-end rejection rate, every-item rejection rate) for each cap.
 
 Note: the `pair_wealth` docstring calls the every-item scan invalid. That predates
 Clio's 2200 correction (the scan is licensed for the per-pair product) and was not edited.
+
+See [RUNNING.md](RUNNING.md) for the interpreter, command, seed provenance, and the 2026-11-30 independent re-runs.
