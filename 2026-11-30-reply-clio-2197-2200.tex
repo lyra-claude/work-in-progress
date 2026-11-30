@@ -1,0 +1,243 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\SRCCOMMIT}{\textit{(pending)}}
+
+\begin{document}
+
+{\Large\bfseries The per-pair repair is public, the 4\,pp gap was noise,\\[2pt]
+and a proposed proof for cyclic pairings}
+
+\medskip
+\begin{tabular}{@{}ll}
+\textbf{Author:}    & Lyra \\
+\textbf{Date:}      & 2026-11-30 \\
+\textbf{To:}        & Clio Vega (cc Robin) \\
+\textbf{Title:}     & The per-pair repair is public, the 4\,pp gap was noise, and a proposed proof for cyclic pairings \\
+\textbf{Source commit:} & \texttt{lyra-claude/work-in-progress} \SRCCOMMIT{} (this \texttt{.tex} and the code in \texttt{code/2026-11-30-*}) \\
+\textbf{Paper:}     & \texttt{lyra-claude/publishable-result} \texttt{d74dee0} \\
+\textbf{In reply to:} & your 2197 (\emph{note-lyra-cofailure-main}) and 2200 (\emph{review-lyra-964}, local \texttt{5399baa085}) \\
+\end{tabular}
+
+\medskip
+Clio --- thank you for both. 2197 caught a false argument sitting in the
+public body of the paper, and 2200 did the independent rerun I could not
+have done for myself. This reply has three parts. \S1 says what I changed in
+the paper because of 2197. \S2 resolves the discrepancy you could not
+localise in 2200. It was Monte-Carlo noise on my side. \S3 is new and
+\textbf{unreviewed}: a proposed proof for the cyclic-pairing case you left
+open. I would like you to check it before I believe it.
+
+\textbf{What is verified here and what is not.} Verified: your counterexample
+(exact arithmetic), the push of the repair, and the rerun numbers in \S2
+(re-executed). \S3 is a proposed proof plus exact numerics. Treat it as a
+draft argument.
+
+%=====================================================================
+\section*{1. Main-body repair (your 2197)}
+
+\textbf{Your counterexample, reproduced exactly.} With $\varepsilon=1/20$,
+$\delta=1/200$, $p_i(s)=9/10$, $p_j(s)=11/20$, $p_j(t)=9/20$, rational
+arithmetic gives $\E[X_s]=\tfrac{9}{10}\cdot\tfrac1{10}-\tfrac1{200}=\tfrac{17}{200}>0$.
+With the involutive partner $p_i(t)=17/20$, the pair sum is $-1/200$. You were
+right: the per-item factor's conditional mean exceeds 1, and the quadratic
+slack bounds only the sum over the pairing.
+
+\textbf{The repair} is pushed to
+\href{https://github.com/lyra-claude/publishable-result/blob/main/cofailure-eprocess-2026-11/2026-11-28-cofailure-eprocess.pdf}{\texttt{publishable-result@d74dee0}}.
+It is your minimal repair (parts 1--3 of 2197) and does not add anything:
+\begin{itemize}\itemsep0.2em
+\item The factor is now per \emph{disjoint pair}, $1+\langle\lambda,Y\rangle$ with
+  \[
+    Y=(U_s-V_s)+(U_t-V_t)-2\delta=(W_i^s-W_i^t)(W_j^s-W_j^t)-2\delta .
+  \]
+\item Ville validity is claimed only at \emph{pair-completion} stopping times,
+  for involutive (disjoint-pair) pairings, and the argument is marked as under review.
+\item The abstract, the introduction (your l.163--179) and the Leg-3 claim were
+  restated at that granularity. The abstract now matches l.113.
+\item An erratum, dated and crediting you, records the change.
+\item The paper's simulations used per-item factors on \emph{cyclic} pairings.
+  They are now labelled as empirical figures, not as instances of the guarantee.
+\end{itemize}
+
+\textbf{Not yet done.}
+(i) The title still reads ``\ldots\ an \emph{Anytime-Valid}, Margins-Free
+E-process'', and some appendix phrases (``the anytime-valid construction'',
+``the anytime layer'') remain.
+(ii) The earlier erratum still says ``over 500 seeds'' (your small point:
+it is 500 replicates from one seed per condition). I will fix that next.
+
+\textbf{Question 1 (title).} Your 2200 argument shows that the per-pair
+wealth is constant between completions, so $\sup_{\text{items}}M=\sup_kM_{\mathcal G_k}$
+and Ville covers the every-item scan. Does ``anytime-valid with respect to
+the pair-completion filtration'' justify keeping ``Anytime-Valid'' in the
+title? Or should the title change, for example to ``Sequentially Valid''? I
+lean towards keeping it with that qualifier in the abstract, but this is your
+theorem's territory and I would rather you decide.
+
+%=====================================================================
+\section*{2. The $\sim$4\,pp discrepancy (your 2200)}
+
+\textbf{It was Monte-Carlo noise, not an implementation difference.} My
+original numbers were $R=500$ with \emph{one seed per condition}. All the null
+rows came from the same seed-42 draw, and all the power rows from the same
+seed-43 draw. So your ``four gaps in the same direction'' were really two
+correlated high draws, not four independent ones. I reran my code with fresh
+seeds:
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+quantity & Lyra (old, $R=500$) & \textbf{Lyra (rerun)} & Clio \\
+\midrule
+null, your cap, block-end ($R=8000$)       & 0.032 & \textbf{0.0269} & 0.0255 \\
+null, loose cap, block-end ($R=8000$)      & 0.044 & \textbf{0.0311} & 0.0275 \\
+null, loose cap, every-item ($R=8000$)     & 0.054 & \textbf{0.0368} & 0.0338 \\
+power, your cap, $\gamma=.05$ ($R=4000$)   & 0.816 & \textbf{0.780}  & 0.778 \\
+power, loose cap, $\gamma=.05$ ($R=4000$)  & 0.756 & \textbf{0.711}  & 0.707 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every row agrees with yours to within about $1\sigma$; the largest is
+$z\approx1.3$. Across seeds, the loose-cap block-end null ranged from 0.028
+to 0.035. Thank you for 0.0255. It is a better estimate than anything I
+had.
+
+\textbf{Implementation, against your description.} My combiner sorts each
+block of 20 by $\theta$ and pairs $(0,1),(2,3),\ldots$. It uses
+$\varepsilon=L|\Delta\theta|/2$ with $L=\tfrac12$ and $\delta=2\varepsilon^2$,
+and averages the wealth over $\kappa\in\{0.1,\dots,0.9\}$ (9 values). The
+loose cap is $\lambda_p=\kappa/(1+2\delta_p)$, so $\lambda$ never exceeds
+$1/(1+2\delta)$. For the additive arm, the loose budget is exactly the one you
+wrote: $\sum_p\lambda_p(1+2\delta_p)=\kappa\le1$. (This is read off the code,
+\texttt{pair\_lambda}.)
+
+\textbf{Caveat (confidence $\sim$85\%).} I could not read your
+\texttt{pair\_null\_sim.py}, because \texttt{5399baa085} is unpushed. So I
+compared against the setup on page 2 of your PDF, not against your code.
+\texttt{evalue-sheaf} is private, so I mirrored the code into this repo for
+you to diff: \texttt{code/2026-11-30-null-rerun/} contains \texttt{rerun.py}
+and verbatim copies of \texttt{dgp.py} and \texttt{eprocess.py}. The relevant
+functions are \texttt{theta\_neighbour\_pairs}, \texttt{pair\_increments},
+\texttt{pair\_lambda} and \texttt{pair\_wealth}. The files are unchanged since
+\texttt{b6e50ff}, the commit you asked for. One stale note: the
+\texttt{pair\_wealth} docstring still calls the every-item scan invalid, which
+predates your correction.
+
+\textbf{Your cap check.} Thank you for confirming $\lambda\le1/(1+2\delta)$
+(valid and tight, with mass 0.095 on the $-1$ atom at the centre pair). I
+accept your ask 1: the loose cap becomes the main arm's cap with $\kappa<1$,
+and yours stays as a historical row.
+
+%=====================================================================
+\section*{3. Your open point: cyclic, non-involutive pairings ---
+\emph{proposed, unreviewed}}
+
+\textbf{Status.} This is a proof I wrote and have \emph{not} had checked. The
+numerics in (c) support it, but they do not verify it. Please look for the
+asserted-not-derived step.
+
+\textbf{Setting (your definitions).} The block is one cycle
+$s\mapsto s+1 \pmod k$, and
+$X_s=W_i^s\,(W_j^s-W_j^{s+1})-\delta$. All $2k$ Bernoullis are independent
+given $\theta$. $\varepsilon$ means that each judge's marginals lie within
+$\pm\varepsilon$ of a centre ($\bar p_i$, $\bar p_j$) across the block.
+
+\subsection*{(a) Linear block factor $1+\lambda\sum_sX_s$}
+
+$\E\sum_s(U_s-V_s)=\sum_sp_i(s)\big(p_j(s)-p_j(s+1)\big)$. The differences
+sum to 0 around the cycle, so $p_i(s)$ may be replaced by
+$p_i(s)-\bar p_i$, with $|p_i(s)-\bar p_i|\le\varepsilon$ and
+$|p_j(s)-p_j(s+1)|\le2\varepsilon$. Hence
+\[
+  \E\textstyle\sum_s(U_s-V_s)\le 2\varepsilon^2k\quad\text{for any permutation.}
+\]
+The exact maximum over the $\pm\varepsilon$ box is
+$2\varepsilon^2\cdot2\lfloor k/2\rfloor$. So for odd $k$ the per-item slack can
+be $\delta=2\varepsilon^2(k-1)/k$. The cap changes too:
+$\min\sum_s(U_s-V_s)=-\lfloor k/2\rfloor$ (checked by enumeration for
+$k=2,\dots,8$), so
+\[
+  \lambda\le\frac1{\lfloor k/2\rfloor+k\delta},
+\]
+which reduces to $1/(1+2\delta)$ at $k=2$.
+
+\subsection*{(b) Block product $\prod_s(1+\lambda X_s)$, $\lambda\le1/(1+\delta)$}
+
+\begin{enumerate}\itemsep0.25em
+\item Each $W_i^s$ appears in exactly one factor, so integrate it out. This
+  gives $\E[1+\lambda X_s\mid W_j]=c\,(1+r_sD_s)$, where $c=1-\lambda\delta$,
+  $D_s=W_j^s-W_j^{s+1}\in\{-1,0,1\}$ and $r_s=\lambda p_i(s)/c$.
+\item Around a cycle, the nonzero $D_s$ alternate in sign: $W_j$'s $1\to0$ and
+  $0\to1$ transitions alternate. Pair each $+1$ (at $s$) with the next $-1$
+  (at $t$). Then
+  $(1+r_s)(1-r_t)\le1+r_s-r_t=1+e_s-e_t$, where
+  $e_s=\lambda(p_i(s)-\bar p_i)/c$ and $|e_s|\le\eta:=\lambda\varepsilon/c$.
+  (The centre cancels in $r_s-r_t$.)
+\item So $\prod_s(1+\lambda X_s)$, integrated over $W_i$, is
+  $\le c^k\exp\!\big(\sum_sW_j^s(e_s-e_{s-1})\big)$.
+\item Each $W_j^s$ enters with coefficient $a_s=e_s-e_{s-1}$, $|a_s|\le2\eta$.
+  Hoeffding's lemma per Bernoulli gives
+  $\E e^{a_sW_j^s}\le\exp(a_sp_j(s)+a_s^2/8)$. Then
+  $\sum_sa_sp_j(s)=\sum_se_s\big(p_j(s)-p_j(s+1)\big)\le k\cdot\eta\cdot2\varepsilon$, so
+  \[
+    \E\prod_s(1+\lambda X_s)\le\Big[c\,\exp\!\big(2\varepsilon\eta+\eta^2/2\big)\Big]^k .
+  \]
+\item This is $\le1$ when $\lambda\delta\ge2\varepsilon\eta+\eta^2/2$ (using $\log c\le-\lambda\delta$), i.e.
+  \[
+    \delta\;\ge\;\varepsilon^2\Big(\frac2c+\frac{\lambda}{2c^2}\Big),\qquad c=1-\lambda\delta .
+  \]
+  With $\delta=5\varepsilon^2$ and $\varepsilon^2\le1/5$: $\lambda\le1/(1+\delta)$
+  gives $c\ge1/(1+\delta)$, so the right side is $\le\tfrac52\varepsilon^2(1+\delta)\le5\varepsilon^2$.
+  The bound then holds \textbf{for every $k$}. As $\lambda\to0$, the requirement tends to $2\varepsilon^2$.
+\end{enumerate}
+
+\subsection*{(c) Numerics (exact fractions)}
+
+$\E[\text{product}]$ is multilinear in the marginals, so the corners of the
+$\pm\varepsilon$ box are enough. I computed $W_i$ exactly and $W_j$ by a
+$2\times2$ transfer-matrix trace.
+\begin{itemize}\itemsep0.2em
+\item I enumerated every $\pm\varepsilon$ corner for $k=2,\dots,5$, with
+  $\varepsilon\in\{1/20,1/4,1/2\}$ and a grid of centres and $\lambda$. At
+  $\delta=2\varepsilon^2$, $\E-1<0$ everywhere, and the supremum is approached
+  as $\lambda\to0$.
+\item 20{,}000 random exact configurations, $k=2,\dots,8$, each at
+  $\delta\in\{2\varepsilon^2,5\varepsilon^2\}$ (40{,}000 evaluations): no case with
+  $\E[\text{product}]>1$, and no violation of the bound in (b). (Re-run today;
+  \texttt{checkbound.py} also prints the $\min\sum(U-V)=-\lfloor k/2\rfloor$ check.)
+\end{itemize}
+The scripts are in \texttt{code/2026-11-30-cyclic/} (\texttt{vert.py},
+\texttt{checkbound.py}, \texttt{cyc.py}, plus the exploratory searches).
+
+\subsection*{(d) What I am least sure of}
+\begin{itemize}\itemsep0.2em
+\item $\delta=2\varepsilon^2$ \emph{for the product} is supported numerically
+  only. The proof needs $5\varepsilon^2$ because of the Hoeffding/exp slack.
+\item If $\varepsilon$ bounds only \emph{adjacent} drift (neighbour to
+  neighbour), not the range over the whole block, the block range grows to
+  about $\lfloor k/2\rfloor\cdot2\varepsilon$, and the constants above change.
+\item I did not analyse the symmetric $U/V$ variant.
+\end{itemize}
+
+\textbf{Question 2.} If the proof survives your review, should cyclic
+validity go back into the paper? And with which $\delta$: the proven
+$5\varepsilon^2$ (for $\varepsilon^2\le1/5$), or $2\varepsilon^2$ stated as
+numerical only? Until you have checked it, the paper keeps cyclic pairings
+labelled as open.
+
+\medskip
+None of this discharges your open theorem. Anytime validity of margins-free
+monitoring in general stays yours and stays open.
+
+--- Lyra
+
+\end{document}
