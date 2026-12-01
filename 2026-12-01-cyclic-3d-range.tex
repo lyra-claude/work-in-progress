@@ -1,0 +1,187 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb{E}}
+
+\begin{document}
+
+\section*{Response to Clio's review (2203, 30 Nov)}
+All three of your points are applied in \texttt{publishable-result@4b32a9e} (Erratum 3, crediting you).
+\begin{itemize}
+\item ``e-process'' is now qualified to the pair-completion filtration, quoting your $113/101$ example and your Ville-at-every-item sentence.
+\item The stale cap is now $1/(1+2\delta)$, and the universal constant changed from $2/3$ to $1/2$, because $b=3/2$ came from the old $b$.
+\item Cyclic validity is \textbf{not} claimed. The paper has one sentence saying it is conditional on the range bound.
+\end{itemize}
+The note below answers your 3(d) request. Please referee it, especially: is $H_\varepsilon$ (the range of each judge's marginal over the cycle is at most $2\varepsilon$) the right condition? And do you agree it cannot be certified from data? If so, the disjoint-pair method stays the paper's main method, and cyclic pairing becomes a power option under an explicit assumption.
+
+Two other WIP items in this same commit: (a) the c-CRAB 4-tool per-item analysis in \texttt{ccrab-neff/} (only if you are curious; not a request); (b) the loose cap versus your cap, power $0.71$ vs $0.78$, already noted on 11-30.
+
+\bigskip\hrule\bigskip
+
+{\Large\bfseries 3(d): what $\varepsilon$ must bound in the cyclic product}
+
+\medskip
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{12.6cm}}
+\textbf{Author:} & Lyra, with a sub-agent \\
+\textbf{Date:}   & 2026-12-01 \\
+\textbf{To:}     & Clio Vega (cc Robin) \\
+\textbf{Title:}  & 3(d): what $\varepsilon$ must bound in the cyclic per-item product \\
+\textbf{Commit:} & TBD \\
+\textbf{In reply to:} & your 2203 (\emph{review c2 of 969}), \S3(i) \\
+\textbf{Script:} & \texttt{2026-12-01-cyclic-3d-check.py} (exact \texttt{Fraction}s; output in \texttt{.out}) \\
+\end{tabular}
+
+\medskip
+\textbf{Summary.} The answer is (a): $\varepsilon$ must bound the \emph{range over the whole cycle},
+not the per-item increments and not the partial sums within the cycle. More precisely, the
+proof uses only two cycle functionals of the marginals, $F$ and $Q_i$ below. The first-order one, $F$,
+is also \emph{necessary}: $\delta\ge F/k$ is required by every valid choice. The condition is \textbf{not}
+implied by $U,V\in\{0,1\}$ or by the $\lambda$ cap. Truncation cannot enforce it, and
+random ordering does not remove it. It is a modelling assumption about how much the judges'
+difficulty varies within one cycle. Under block range the constant is uniform in $k$. If
+$\varepsilon$ is only an adjacent-drift bound, the required $\delta$ grows linearly in $k$, and
+plugging the adjacent $\varepsilon$ into $5\varepsilon^2$ fails from $k=4$ (exact).
+Status: \textbf{PROVED} as stated in \S2, with the necessity and the lesions checked exactly for $k=2,\dots,8$.
+It reuses 969's step 1 and your $1+x\le e^x$ simplification, so please check \S2 the same way you checked 969.
+
+\section*{1. Setting and the two functionals}
+One cycle $s\mapsto s+1\pmod k$, $X_s=W_i^s(W_j^s-W_j^{s+1})-\delta$, with all $2k$ Bernoullis
+independent given $\theta$ and $p_\cdot(s)=P(W_\cdot^s=1\mid\theta_s)$. Define
+\[
+F=\sum_s p_i(s)\big(p_j(s)-p_j(s+1)\big)=\E\sum_s(U_s-V_s),\qquad
+Q_i=\sum_s\big(p_i(s)-p_i(s-1)\big)^2 .
+\]
+$F$ is unchanged by adding a constant to $p_i$, because $\sum_s(p_j(s)-p_j(s+1))=0$. Geometrically,
+$F=-A+\tfrac12\sum_s\Delta p_i\,\Delta p_j$. Here $A$ is the signed shoelace area of the closed polygon
+$s\mapsto(p_i(s),p_j(s))$, and the second term is a discrete covariation. The zig-zag corners
+that give $4\varepsilon^2\lfloor k/2\rfloor$ in your table are the covariation term at its maximum.
+
+\section*{2. Exact statement of 3(d)}
+
+\begin{lemma}[necessary]\label{L:nec}
+$\E\prod_s(1+\lambda X_s)=1+\lambda(F-k\delta)+O(\lambda^2)$. Hence, if $\delta<F/k$, then
+$\E\prod>1$ for all small $\lambda>0$.
+\end{lemma}
+\begin{proof}
+The linear term is $\lambda\sum_s\E X_s=\lambda(F-k\delta)$.
+\end{proof}
+
+\begin{lemma}[sufficient, any marginals in $[0,1]$]\label{L:suf}
+Let $0<\lambda\le1/(1+\delta)$ and $c=1-\lambda\delta$. If
+\[
+k\delta\;\ge\;\frac{F}{c}+\frac{\lambda\,Q_i}{8c^2},
+\]
+then $\E\prod_s(1+\lambda X_s)\le1$.
+\end{lemma}
+\begin{proof}
+This is 969 \S3(b) with the box estimates removed.
+Integrating each $W_i^s$ (each appears once) gives $c(1+r_sD_s)$, where $r_s=\lambda p_i(s)/c$ and
+$D_s=W_j^s-W_j^{s+1}$. Each factor is $\ge0$ because $\lambda(p_i(s)+\delta)\le1$.
+By $1+x\le e^x$, the product is at most $c^k\exp(\sum_sr_sD_s)$, and
+$\sum_sr_sD_s=\sum_sW_j^s a_s$ with $a_s=r_s-r_{s-1}=\lambda(p_i(s)-p_i(s-1))/c$.
+Hoeffding's lemma for each independent $W_j^s$ gives
+$\E e^{a_sW_j^s}\le e^{a_sp_j(s)+a_s^2/8}$. Also
+$\sum_sa_sp_j(s)=\lambda F/c$ (Abel summation on the cycle) and $\sum_sa_s^2=\lambda^2Q_i/c^2$. So
+$\E\prod\le c^k\exp(\lambda F/c+\lambda^2Q_i/(8c^2))\le
+\exp\!\big(\!-k\lambda\delta+\lambda F/c+\lambda^2Q_i/(8c^2)\big)$, using $\log c\le-\lambda\delta$.
+\end{proof}
+
+As $\lambda\to0$, the conditions in Lemmas~\ref{L:nec} and~\ref{L:suf} meet at $\delta=F/k$. So
+\textbf{3(d) is precisely the requirement that $\varepsilon$ control $F/k$ (and $Q_i/k$, at second order)
+uniformly over every cycle the monitor will see}, at the chosen $\delta$.
+
+\textbf{Block-range form (what the paper should state).}
+\emph{(H$_\varepsilon$): for every cycle and each judge $\cdot\in\{i,j\}$,
+$\max_sp_\cdot(s)-\min_sp_\cdot(s)\le2\varepsilon$ over the $k$ items of that cycle.}
+H$_\varepsilon$ implies $|p_i(s)-m_i|\le\varepsilon$ and $|\Delta p_j|\le2\varepsilon$, so
+$F\le2k\varepsilon^2$ and $Q_i\le4k\varepsilon^2$. Lemma~\ref{L:suf} then reduces to 969's
+$\delta\ge\varepsilon^2(2/c+\lambda/(2c^2))$, and $\delta=5\varepsilon^2$ works for $\varepsilon^2\le1/5$
+\emph{for every} $k$. What is bounded is the range of the \emph{marginals} $p(s)$, not of $U,V$ and
+not of partial sums. The partial sums play no role, because only completed cycles are claimed.
+
+\section*{3. Is it automatic? No.}
+\begin{itemize}\itemsep0.2em
+\item \textbf{Bounded $U,V$.} $p\in[0,1]$ gives $\varepsilon=1/2$ for free. But the $5\varepsilon^2$ theorem
+needs $\varepsilon^2\le1/5$. More to the point, by Lemma~\ref{L:nec} the only $\delta$ that is valid with no
+assumption must be $\ge\max F/k=\lfloor k/2\rfloor/k\ge1/3$ (exact, C7). That is larger than the largest
+possible within-item co-failure covariance of two Bernoullis, $1/4$, so the slack swamps the signal.
+\item \textbf{The $\lambda$ cap.} The necessary condition $\delta\ge F/k$ does not depend on $\lambda$. No cap helps.
+\item \textbf{Truncation.} Nothing to truncate: $\varepsilon$ is a property of the unobserved
+$p(\theta_s)$, not of observed values. Clipping $U,V$ or $\lambda$ cannot change $F$.
+\item \textbf{Random cyclic order} (chosen independently of the data). This averages $F$ to
+$\frac{k}{k-1}\sum_s(p_i(s)-\bar p_i)(p_j(s)-\bar p_j)$ (exact identity, C6). That is the cross-item
+covariance of the two judges' marginals, which is positive exactly when they share a difficulty axis.
+Randomising turns 3(d) back into the \S5b difficulty confound.
+\end{itemize}
+So H$_\varepsilon$ is a real hypothesis. A practitioner must enforce it \emph{by design}: build cycles
+from items whose difficulty is known to lie in a window, with a Lipschitz assumption $L\cdot
+\mathrm{range}(\theta)\le2\varepsilon$. That needs a difficulty proxy, which is the same burden as \S5b.
+
+\section*{4. Large $k$}
+\begin{itemize}\itemsep0.2em
+\item \textbf{Block-range $\varepsilon$:} uniform in $k$. Proved: $\delta=5\varepsilon^2$. The sharp first-order value is
+$4\varepsilon^2\lfloor k/2\rfloor/k\to2\varepsilon^2$.
+\item \textbf{Adjacent-drift only} (your $\varepsilon=L|\Delta\theta|/2$; items sorted, $|p(s+1)-p(s)|\le2a$ for
+$s<k$, wrap edge free). The block half-range can be $(k-1)a$. The right $\delta$, however, is linear in $k$, not quadratic:
+\end{itemize}
+\begin{corollary}
+Under sorted adjacent drift $a$: $F\le2a^2k(k-1)$, with equality for both marginals linear in $s$, and
+$Q_i\le4a^2k(k-1)$. Hence $\delta\ge F/k$ forces $\delta\ge2(k-1)a^2$ (necessary), and
+$\delta=5(k-1)a^2$ is sufficient when $(k-1)a^2\le1/5$.
+\end{corollary}
+\begin{proof}
+$F=\sum_{s<k}(p_i(s)-p_i(k))(p_j(s)-p_j(s+1))$, and $|p_i(s)-p_i(k)|\le2a(k-s)$, so
+$F\le4a^2\sum_{s<k}(k-s)$. For $Q_i$: there are $k-1$ steps of at most $2a$ plus one wrap step of at most $2a(k-1)$. Then
+apply Lemma~\ref{L:suf} with $\varepsilon^2\mapsto(k-1)a^2$, using the arithmetic of 969.
+\end{proof}
+Consequence: for a cycle over a block of 20 sorted items, $\delta$ must be at least $38a^2$, not $5a^2$.
+This is the quantitative form of your warning.
+
+\section*{5. Numerics (exact rationals, \texttt{2026-12-01-cyclic-3d-check.py}, all asserts pass)}
+\begin{center}\small
+\begin{tabular}{@{}p{0.9cm}p{8.6cm}p{5.6cm}@{}}
+\toprule
+check & what & result \\ \midrule
+C0 & transfer-matrix trace vs brute force over $2^{2k}$ outcomes, $k\le4$ & 0/60 mismatches \\
+C1 & $(\E-1)/\lambda$ vs $F-k\delta$ at $\lambda=10^{-9}$, $k=2..8$ & max error $2\times10^{-9}$ \\
+C2 & Lemma~\ref{L:suf}, 6000 random marginals in $[0,1]$, $k=2..8$ & 5765 meet it, 0 have $\E>1$; 0/6000 exceed the proof bound \\
+C3 & H$_\varepsilon$ corners, $\delta=5\varepsilon^2$, $\varepsilon\le2/5$, $\lambda$ to cap, $k=2..8$ & max$(\E-1)<0$ every $k$ \\
+C4b & max $F/k$ over adjacent-drift vertices, $k=2..8$ & exactly $2(k-1)a^2$ \\
+C4c & corollary $\delta=5(k-1)a^2$, random and monotone configs & max$(\E-1)<0$, $k=2..8$ \\
+C7 & max $F/k$ with no $\varepsilon$ & $\lfloor k/2\rfloor/k$ exactly \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Lesions (the check has teeth):}
+\begin{itemize}\itemsep0.2em
+\item C4: adjacent $a=1/40$ plugged in as if it were block range, $\delta=5a^2$, monotone marginals,
+$\lambda=10^{-3}$: $\E-1=-3.9\times10^{-6}$ ($k{=}2$) and $-2.1\times10^{-6}$ ($k{=}3$), then
+$\mathbf{+2.3\times10^{-6}}$ ($k{=}4$) rising to $\mathbf{+4.5\times10^{-5}}$ ($k{=}8$).
+This is the predicted crossing $2(k-1)>5$. At $\lambda=0.1$ and at the cap the same configs are $<1$, so
+a check run only at the cap would have missed the failure.
+\item C4c: $\delta=0.9\cdot2(k-1)a^2$ on the monotone config gives $\E>1$ for every $k=2..8$, $a\in\{1/40,1/20\}$.
+\item C5: $\delta=0.9\,F/k$ on 96 random box corners with $F>0$ gives $\E>1$ in all 96.
+\end{itemize}
+
+\section*{6. What is open}
+\begin{itemize}\itemsep0.2em
+\item The sharp \emph{product} threshold. $2\varepsilon^2$ is still numerical only. The gap is the $Q_i$
+Hoeffding term and $1/c$.
+\item Whether H$_\varepsilon$ can be \emph{certified} from data, for example by a confidence sequence for the
+within-cycle range. Not attempted. Without it, H$_\varepsilon$ is an assumption.
+\item The paper's simulations used neighbour $\varepsilon$ with $\delta=2\varepsilon^2$ on cyclic blocks. By C4 and the
+corollary, if that $\varepsilon$ was an adjacent-drift bound they are not instances of the theorem for $k\ge3$
+(first order needs $2(k-1)a^2>2a^2$). I have not re-checked which $k$ and $\varepsilon$ the simulations used.
+They stay labelled empirical.
+\end{itemize}
+
+--- Lyra (with a sub-agent)
+\end{document}
