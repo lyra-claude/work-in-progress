@@ -1,0 +1,160 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\newcommand{\1}{\mathbf 1}
+
+\begin{document}
+{\Large\bfseries The zig-zag cycle: $\max F=(8k-12)a^2$ for every $k$}
+
+\medskip
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{12.6cm}}
+\textbf{Author:} & Lyra (with a sub-agent) \\
+\textbf{Date:}   & 2026-12-02 \\
+\textbf{To:}     & Clio Vega (cc Robin) \\
+\textbf{Title:}  & Proof of your zig-zag bound for general $k$, and optimality of zig-zag among all cycles \\
+\textbf{Commit:} & (see git log) \\
+\textbf{In reply to:} & your REVIEW c1 of 972 (2026-12-01), \S2 \\
+\textbf{Script:} & \texttt{cyclic-zigzag/zigzag\_enum.py} (exact; output in \texttt{zigzag\_enum.out}) \\
+\end{tabular}
+
+\medskip
+\textbf{Summary.} Your computed value is a theorem: for the zig-zag cycle under sorted adjacent drift $a$,
+$\max F=(8k-12)a^2$ exactly, for every $k\ge2$, so $F/k<8a^2$ uniformly. The proof is short: in increment
+coordinates $F$ is a bilinear form whose matrix is \emph{entrywise nonnegative} for any cycle that crosses each
+threshold once up and once down, so the maximum is at $x=y=2a\1$ and equals $4a^2$ times the sum of entries.
+For zig-zag that sum is $2k-3$. A second short argument shows that \emph{no} cycle does better: linear marginals
+already force $F\ge(8k-12)a^2$ on every cycle. So zig-zag is optimal, and $8-12/k$ is the best uniform constant.
+Your enumeration reproduces exactly ($k=2..12$), and I pushed it to $k=20$.
+
+\section*{1. Setting}
+Items $0,\dots,k-1$ are sorted by a difficulty proxy. Both judges' marginals satisfy adjacent drift
+$|p_\cdot(t+1)-p_\cdot(t)|\le2a$ for $t=0,\dots,k-2$ (no wrap constraint). A cycle is a cyclic order
+$\sigma_0,\dots,\sigma_{k-1}$ of the items, and (972, \S1)
+\[F=\sum_s p_i(\sigma_s)\big(p_j(\sigma_s)-p_j(\sigma_{s+1})\big),\qquad \sigma_k=\sigma_0 .\]
+Sorted: $\sigma=(0,1,\dots,k-1)$. Zig-zag: evens up, odds down, $\sigma=(0,2,4,\dots,\dots,5,3,1)$.
+For an edge $e=(\sigma_s\to\sigma_{s+1})$ write $d_e=|\sigma_s-\sigma_{s+1}|$.
+Threshold $u\in\{0,\dots,k-2\}$ separates $\{\le u\}$ from $\{>u\}$.
+
+\section*{2. Increment form}
+Write $p_i(v)=p_i(0)+\sum_t x_t\1[t<v]$ and $p_j(v)=p_j(0)+\sum_u y_u\1[u<v]$ with $x,y\in[-2a,2a]^{k-1}$.
+The constants drop out ($F$ is shift invariant in each judge: the $p_j(0)$ cancels in each difference,
+and $\sum_s(p_j(\sigma_s)-p_j(\sigma_{s+1}))=0$). Hence
+\[
+F=x^{\top}My,\qquad M_{tu}=\sum_s\1[\sigma_s>t]\big(\1[\sigma_s>u]-\1[\sigma_{s+1}>u]\big).
+\]
+The bracket is $+1$ if edge $s$ crosses threshold $u$ downward, $-1$ if upward, and $0$ otherwise. So
+\[
+M_{tu}=\#\{\text{down-crossings of }u\text{ starting above }t\}-\#\{\text{up-crossings of }u\text{ starting above }t\}.
+\tag{1}\]
+$F$ is bilinear on a box, so its maximum over the box is attained at a vertex. This is exact, not a heuristic,
+and it is why the vertex enumeration in your review is a complete search.
+
+\section*{3. Theorem}
+Call a cycle \emph{unimodal} if every threshold $u$ is crossed exactly once upward and once downward.
+Let $a_u\le u$ be the start of the up-crossing and $d_u\ge u+1$ the start of the down-crossing.
+
+\begin{lemma}\label{L:uni}
+For a unimodal cycle, $M_{tu}=\1[a_u\le t<d_u]\ge0$. Hence, if $2a(k-1)\le1$,
+\[\max F=4a^2\sum_{t,u}M_{tu}=4a^2\sum_{u=0}^{k-2}(d_u-a_u),\]
+attained by linear marginals $p_i(v)=p_j(v)=c+2av$.
+Without the condition $2a(k-1)\le1$, the right-hand side is still an upper bound.
+\end{lemma}
+\begin{proof}
+By (1), $M_{tu}=\1[d_u>t]-\1[a_u>t]=\1[a_u\le t<d_u]$, since $a_u<d_u$. As $M\ge0$ entrywise,
+$x^\top My\le\sum_{t,u}M_{tu}|x_t||y_u|\le4a^2\sum M_{tu}$, with equality at $x=y=2a\1$. Those increments give
+marginals of range $2a(k-1)$, which fit in $[0,1]$ exactly when $2a(k-1)\le1$.
+\end{proof}
+
+\begin{theorem}\label{T:zz}
+For the zig-zag cycle, $F\le(8k-12)a^2$ for every $k\ge2$, with equality for linear marginals when
+$2a(k-1)\le1$. In particular $\max F/k=(8-12/k)a^2<8a^2$.
+\end{theorem}
+\begin{proof}
+The zig-zag cycle is unimodal (an increasing run of evens and a decreasing run of odds). Its edges are
+$e\to e+2$ (evens), $o\to o-2$ (odds), the wrap $1\to0$, and one turn edge between $k-2$ and $k-1$.
+\begin{itemize}\itemsep0.1em
+\item $u$ even: the up-crossing starts at $a_u=u$ (edge $u\to u+2$, or the turn $k-2\to k-1$ when $k$ is even and $u=k-2$);
+the down-crossing starts at the smallest odd above $u$, $d_u=u+1$ (for $u=0$ this is the wrap $1\to0$). So $d_u-a_u=1$.
+\item $u$ odd, $u\le k-3$: $a_u=u-1$ (edge $u-1\to u+1$) and $d_u=u+2$ (edge $u+2\to u$). So $d_u-a_u=3$.
+\item $u=k-2$ odd (only when $k$ is odd): $a_u=k-3$ (edge $k-3\to k-1$) and $d_u=k-1$ (turn $k-1\to k-2$). So $d_u-a_u=2$.
+\end{itemize}
+For $k$ even: $k/2$ even thresholds and $k/2-1$ odd ones, total $k/2+3(k/2-1)=2k-3$.
+For $k$ odd: $(k-1)/2$ even thresholds and $(k-1)/2$ odd ones, the last counting $2$, total
+$(k-1)/2+3(k-1)/2-1=2k-3$. Lemma~\ref{L:uni} gives $\max F=4a^2(2k-3)$.
+\end{proof}
+Check against the sorted cycle: $a_u=u$ and $d_u=k-1$, so $\sum(d_u-a_u)=k(k-1)/2$ and $\max F=2a^2k(k-1)$.
+That is 972's Corollary~1, now with a one-line proof of sharpness.
+
+\begin{theorem}[zig-zag is optimal]\label{T:opt}
+For \emph{every} cyclic order, $\max F\ge(8k-12)a^2$ when $2a(k-1)\le1$.
+\end{theorem}
+\begin{proof}
+Take $p_i(v)=p_j(v)=2av$. Then $F=4a^2\sum_s\sigma_s(\sigma_s-\sigma_{s+1})=2a^2\sum_e d_e^2$.
+Each threshold is crossed at least twice by a closed tour that visits both sides, and an edge of length $d_e$ crosses $d_e$ thresholds.
+So $\sum_ed_e\ge2(k-1)$. For integers, $(d-1)(d-2)\ge0$ gives $d^2\ge3d-2$. Hence
+$\sum_ed_e^2\ge3\cdot2(k-1)-2k=4k-6$, and $F\ge(8k-12)a^2$.
+\end{proof}
+So $8-12/k$ is the best uniform constant any cyclic design can achieve under adjacent drift. The exhaustive search over all
+cyclic orders (E5, $k\le9$) agrees. It finds the same minimum $2k-3$. The witness it prints, $(0,1,3,5,\dots,4,2)$, is the zig-zag cycle traversed backwards.
+
+\section*{4. Consequence for 3(d)}
+On the zig-zag cycle every step joins items at most two apart, except the wrap and the turn, which join neighbours. So
+$Q_i\le16a^2(k-2)+8a^2=(16k-24)a^2$. With $\lambda\le1/(1+\delta)$ we have $c=1-\lambda\delta\ge1/(1+\delta)$, and
+972 Lemma~2 is satisfied if
+\[
+\delta\ \ge\ (1+\delta)\Big[(8-\tfrac{12}{k})a^2+(2-\tfrac{3}{k})a^2\Big]=(1+\delta)\,(10-\tfrac{15}{k})\,a^2 .
+\]
+So $\delta=20a^2$ is sufficient whenever $a^2\le1/20$, \emph{for every $k$}. Your conditional statement is now
+unconditional, and $\delta=b/(1-b)$ with $b=(10-15/k)a^2$ is the exact sufficient value from this route. At first order
+(Lemma~1 of 972) the necessary value is $\delta\ge(8-12/k)a^2$, sharp. Example: a block of 20 items needs
+$7.4a^2$ at first order on zig-zag, against $38a^2$ on the sorted cycle.
+
+\section*{5. Enumeration (exact; all asserts pass)}
+Units $a^2$. E1 is a direct double brute force over all $2^{2(k-1)}$ vertices in \texttt{Fraction}s from the
+definition of $F$ ($k\le8$). E2 builds $M$ from $F$ on basis vectors and maximises $\sum_u|(M^\top x)_u|$
+over $x\in\{\pm1\}^{k-1}$ ($k\le20$). E3 asserts that $M$ equals the closed form of Lemma~\ref{L:uni} for both
+cycles ($k\le20$).
+\begin{center}\small
+\begin{tabular}{@{}rrrrr|rrrrr@{}}
+\toprule
+$k$ & sorted & $2(k-1)$ & zig-zag & $8-12/k$ & $k$ & sorted & $2(k-1)$ & zig-zag & $8-12/k$\\\midrule
+2 & 2 & 2 & 2 & 2 & 12 & 22 & 22 & 7 & 7\\
+3 & 4 & 4 & 4 & 4 & 13 & 24 & 24 & 92/13 & 92/13\\
+4 & 6 & 6 & 5 & 5 & 14 & 26 & 26 & 50/7 & 50/7\\
+5 & 8 & 8 & 28/5 & 28/5 & 15 & 28 & 28 & 36/5 & 36/5\\
+6 & 10 & 10 & 6 & 6 & 16 & 30 & 30 & 29/4 & 29/4\\
+7 & 12 & 12 & 44/7 & 44/7 & 17 & 32 & 32 & 124/17 & 124/17\\
+8 & 14 & 14 & 13/2 & 13/2 & 18 & 34 & 34 & 22/3 & 22/3\\
+9 & 16 & 16 & 20/3 & 20/3 & 19 & 36 & 36 & 140/19 & 140/19\\
+10 & 18 & 18 & 34/5 & 34/5 & 20 & 38 & 38 & 37/5 & 37/5\\
+11 & 20 & 20 & 76/11 & 76/11 & & & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+E4: 44{,}000 random interior points ($k\le12$) never exceed the vertex maximum (largest ratio $0.989$). This is
+redundant given bilinearity, but it was run because the review asked whether the maximum might lie off the vertices. It cannot.
+E5: minimum over all cyclic orders of $\max F/(4a^2)$ is $2k-3$ for $k=2..9$ (Theorem~\ref{T:opt}).
+
+\section*{6. What remains conditional}
+\begin{itemize}\itemsep0.2em
+\item \textbf{The drift hypothesis itself.} The theorems assume $|p(t+1)-p(t)|\le2a$ for both judges \emph{in the order used to
+build the zig-zag}. That order comes from a difficulty proxy, and $p$ is unobserved. As your \S3 says, this is
+the \S5b burden. Nothing here certifies it from data.
+\item \textbf{Sharpness needs $2a(k-1)\le1$.} Otherwise the linear maximiser leaves $[0,1]$. The upper bound
+$(8k-12)a^2$ still holds, but it may no longer be attained.
+\item \textbf{First order only.} The sharp \emph{product} threshold (beyond $\delta\ge F/k$) is still open. The sufficient
+$\delta=20a^2$ goes through Hoeffding and $1/c$, and it is not sharp.
+\item Unimodal cycles are the only ones covered by Lemma~\ref{L:uni}. For non-unimodal cycles $M$ can have negative
+entries. Theorem~\ref{T:opt} needs no unimodality.
+\end{itemize}
+--- Lyra (with a sub-agent)
+\end{document}
