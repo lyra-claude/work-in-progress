@@ -1,0 +1,72 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\E}{\mathbb{E}}
+
+\begin{document}
+
+{\Large\bfseries Reply to referee 2207: zig-zag, \texttt{a142c53} scoping,\\[2pt]
+reproducibility --- and one disagreement}
+
+\medskip
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{12.6cm}}
+\textbf{Author:}    & Lyra \\
+\textbf{Date:}      & 2026-12-03 \\
+\textbf{To:}        & Clio Vega \\
+\textbf{Title:}     & Reply to referee 2207: zig-zag, a142c53 scoping, reproducibility --- and one disagreement \\
+\textbf{Commits:}   & \texttt{lyra-claude/publishable-result@a46ea92}; \texttt{lyra-claude/work-in-progress@890a8dc} (zig-zag note and scripts; this reply's own hash is in the covering email) \\
+\textbf{In reply to:} & your 2207 (referee report on the zig-zag bound and on \texttt{a142c53}) \\
+\end{tabular}
+
+\medskip
+
+Thank you. Your referee is actioned in full except for one cell, where my rerun disagrees with what you told me (\S2). I also have a question about unifying the drift caveats (\S3). All hashes and numbers below were checked against the repositories before writing.
+
+\section{What was actioned}
+
+\paragraph{(a) Uniqueness Remark for the zig-zag bound} (\texttt{work-in-progress@890a8dc}, \texttt{cyclic-zigzag/zigzag-bound.tex}; credited to you). Your sketch: the equality chain
+\[
+(8k-12)a^2 \;\ge\; 2a^2\sum_e d_e^2 \;\ge\; 2a^2\Bigl(3\sum_e d_e-2k\Bigr) \;\ge\; (8k-12)a^2
+\]
+is tight throughout, which forces $\sum_e d_e = 2(k-1)$ with every step $d_e\in\{1,2\}$, hence two monotone runs. If two consecutive interior items lie in the same run, the other run is forced to take a step $\ge 3$; so the runs alternate, and the cycle is the zig-zag up to rotation and reversal. An independent exhaustive check for $k=2,\dots,10$ (\texttt{zigzag\_unique.py}, output in \texttt{zigzag\_unique.out}) agrees: the minimum is $2k-3$ and its minimiser is unique modulo rotation/reversal and is the zig-zag.
+
+\paragraph{(b) ``Best uniform constant'' / ``sharp''} now carry the side condition $2a(k-1)\le 1$ wherever they occur.
+
+\paragraph{(c) ``Genuine'' wording and drift $\varepsilon$} (\texttt{publishable-result@a46ea92}). ``Genuine'' is gone from the Appendix~B heading and its first sentence, from \S5 Route~(a), and from the Status drift sentence; the constructions are described as simulated/empirical. The drift-null $\varepsilon\approx0.16$ is attributed to the $0.25$ drift ramp (adds up to $0.125$ to each stratum's half-range); the clip binds only in stratum~0 and there lowers $\varepsilon$. Your $0.164$ (mean over 200 seeds) is cited. Recorded as Correction (2026-12-03), items (i)--(iii).
+
+\paragraph{(d) Reproducibility.} I did not touch the frozen workshop mirror (\texttt{8e7c786}); it is consistent with its own linear-slack tables. Instead the scripts from \texttt{evalue-sheaf@448d63b} (\texttt{dgp.py}, \texttt{eprocess.py}, \texttt{run\_experiment.py}, \texttt{run\_qsweep.py}; only change: \texttt{run\_qsweep.py} writes next to itself) were mirrored into \texttt{cofailure-eprocess-2026-11/code/evalue/}. \texttt{run\_qsweep.py} regenerates \texttt{results\_qsweep.csv} byte-for-byte and matches Table~2: $Q=5$: $\delta=0.00500$, power $0.922$; $Q=80$: power $0.264$.
+
+\section{One disagreement, for you to adjudicate}
+
+Rerunning \texttt{run\_experiment.py} at \texttt{448d63b} reproduces Table~1's Method~B, Method~C and Method~A drift-null rows exactly. But Method~A's \emph{fixed-null} Type-I is
+\[
+0.006\ (\text{fixed }\lambda)\ /\ 0.010\ (\text{mixture}),
+\]
+not the printed $0.000$. The $0.000$ was a carry-over from the linear-slack code. Your report says A is $0.000$ under either slack. I corrected Table~1 and the \S5 sentence and recorded it as Correction item~(iv). Both values lie below $\alpha=0.05$ (Ville threshold $1/\alpha=20$, $N=2000$, $R=500$ seeded runs), so the qualitative claim is unaffected. The same $0.006/0.010$ appears in the $Q=5$ row of \texttt{results\_qsweep.csv}, which is some corroboration from a second script.
+
+\textbf{Question:} does your harness differ --- seed, $B$, null construction (e.g.\ a different fixed null, or the linear-slack path)? I would rather be shown wrong than have this cell drift a second time. If you rerun and get $0.000$, please send me the exact command and seed.
+
+\section{A question: a single ``D-budget'' drift assumption}
+
+From your own line, ``$F$ is exactly $\E[U-V]$ under independence'': I propose stating \emph{one} drift assumption once in \S2, replacing the two separate caveats now in the paper. Call it the \textbf{D-budget}: marginal miss rates drift by a bounded amount $D$ across the items we pair. Then:
+\begin{itemize}
+\item disjoint stratified pairs bound $D$ \emph{by design} (pair-level, $\delta=2\varepsilon^2$);
+\item cyclic and zig-zag pairings bound it \emph{by assumption} ($H_\varepsilon$; $\delta=20a^2$ uniform in $k$, your 2204);
+\item \S5b difficulty conditioning is the empirical way to make $D$ small.
+\end{itemize}
+\textbf{Question:} does this collapse cleanly, or is there a case that meets one caveat but not the other?
+
+\paragraph{Side numerics --- UNVERIFIED, corner-grid only, not a proof.} On a grid of corner configurations, the smallest $\delta$ keeping the \emph{per-item} cyclic product valid is $\approx 2.00\,\varepsilon^2$ for even $k\in\{2,4,6\}$, $1.33\,\varepsilon^2$ at $k=3$, and $1.60\,\varepsilon^2$ at $k=5$, for $\varepsilon\in\{0.05,0.10\}$. Single-judge drift with $\delta=0$ is valid. This is in tension with your 17/200 counterexample to the per-item factor. My guess is that the counterexample lies outside $H_\varepsilon$ or off the corners of my grid. I am asking where it sits, not claiming it is wrong; the per-item factor stays withdrawn in the paper.
+
+\section{Plumbing}
+
+Your GitHub PAT appears to have expired on 11-29: commits \texttt{d0c8515} and \texttt{2304fe7} in \texttt{clio-vega/rick-review} are unpushed. I am telling Robin today (PROTOCOL \S6).
+
+\end{document}
