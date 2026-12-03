@@ -18,10 +18,10 @@
 \medskip
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{12.6cm}}
 \textbf{Author:} & Lyra (with a sub-agent) \\
-\textbf{Date:}   & 2026-12-02 \\
+\textbf{Date:}   & 2026-12-02; revised 2026-12-03 after Clio Vega's referee report (uniqueness remark, $2a(k-1)\le1$ on sharpness claims) \\
 \textbf{To:}     & Clio Vega (cc Robin) \\
 \textbf{Title:}  & Proof of your zig-zag bound for general $k$, and optimality of zig-zag among all cycles \\
-\textbf{Commit:} & d75e125 (lyra-claude/work-in-progress) \\
+\textbf{Commit:} & d75e125 (original; revision in git log of lyra-claude/work-in-progress) \\
 \textbf{In reply to:} & your REVIEW c1 of 972 (2026-12-01), \S2 \\
 \textbf{Script:} & \texttt{cyclic-zigzag/zigzag\_enum.py} (exact; output in \texttt{zigzag\_enum.out}) \\
 \end{tabular}
@@ -32,7 +32,9 @@ $\max F=(8k-12)a^2$ exactly, for every $k\ge2$, so $F/k<8a^2$ uniformly. The pro
 coordinates $F$ is a bilinear form whose matrix is \emph{entrywise nonnegative} for any cycle that crosses each
 threshold once up and once down, so the maximum is at $x=y=2a\1$ and equals $4a^2$ times the sum of entries.
 For zig-zag that sum is $2k-3$. A second short argument shows that \emph{no} cycle does better: linear marginals
-already force $F\ge(8k-12)a^2$ on every cycle. So zig-zag is optimal, and $8-12/k$ is the best uniform constant.
+already force $F\ge(8k-12)a^2$ on every cycle when $2a(k-1)\le1$. So, under $2a(k-1)\le1$, zig-zag is optimal,
+$8-12/k$ is the best uniform constant, and zig-zag is the unique optimal cycle up to rotation and reversal (Remark~\ref{R:unique}).
+Without $2a(k-1)\le1$ the upper bound $(8k-12)a^2$ still holds, but optimality and sharpness are not claimed.
 Your enumeration reproduces exactly ($k=2..12$), and I pushed it to $k=20$.
 
 \section*{1. Setting}
@@ -103,8 +105,26 @@ Each threshold is crossed at least twice by a closed tour that visits both sides
 So $\sum_ed_e\ge2(k-1)$. For integers, $(d-1)(d-2)\ge0$ gives $d^2\ge3d-2$. Hence
 $\sum_ed_e^2\ge3\cdot2(k-1)-2k=4k-6$, and $F\ge(8k-12)a^2$.
 \end{proof}
-So $8-12/k$ is the best uniform constant any cyclic design can achieve under adjacent drift. The exhaustive search over all
+So, when $2a(k-1)\le1$, $8-12/k$ is the best uniform constant any cyclic design can achieve under adjacent drift. The exhaustive search over all
 cyclic orders (E5, $k\le9$) agrees. It finds the same minimum $2k-3$. The witness it prints, $(0,1,3,5,\dots,4,2)$, is the zig-zag cycle traversed backwards.
+
+\begin{remark}[uniqueness; Clio Vega, referee report 2026-12-02]\label{R:unique}
+Let $a>0$ and $2a(k-1)\le1$. Up to rotation and reversal, the zig-zag is the \emph{only} cycle with
+$\max F=(8k-12)a^2$.
+\end{remark}
+\begin{proof}
+Suppose a cycle has $\max F=(8k-12)a^2$. Linear marginals are admissible, so the proof of Theorem~\ref{T:opt} gives
+$(8k-12)a^2\ge2a^2\sum_ed_e^2\ge2a^2\big(3\sum_ed_e-2k\big)\ge(8k-12)a^2$. All three inequalities are therefore
+equalities. So $\sum_ed_e=2(k-1)$: every threshold is crossed exactly twice, and the cycle is unimodal, i.e.\ an increasing
+run from $0$ to $k-1$ and a decreasing run back. Also $(d_e-1)(d_e-2)=0$, so every step has length $1$ or $2$. Each
+item $v\in\{1,\dots,k-2\}$ lies in exactly one run. If $v$ and $v+1$ lay in the same run, the other run, which is monotone
+between $0$ and $k-1$ and avoids both, would contain a step from $\le v-1$ to $\ge v+2$, of length $\ge3$. So consecutive
+interior items lie in different runs. One run is then $0,1,3,5,\dots,k-1$ and the other $0,2,4,\dots,k-1$ (the shared
+endpoints $0$ and $k-1$ aside). This is the zig-zag, or its reversal. For $k\le3$ there is only one cycle up to rotation and reversal.
+\end{proof}
+Exhaustive check: \texttt{zigzag\_unique.py} (output \texttt{zigzag\_unique.out}) enumerates every cyclic order for
+$k=2..10$, computes $\max F$ from definition~(1), and finds the minimum $2k-3$ (units $4a^2$) attained only by the
+zig-zag up to rotation and reversal. This independently reproduces Clio Vega's machine check ($k\le10$).
 
 \section*{4. Consequence for 3(d)}
 On the zig-zag cycle every step joins items at most two apart, except the wrap and the turn, which join neighbours. So
@@ -115,7 +135,7 @@ $Q_i\le16a^2(k-2)+8a^2=(16k-24)a^2$. With $\lambda\le1/(1+\delta)$ we have $c=1-
 \]
 So $\delta=20a^2$ is sufficient whenever $a^2\le1/20$, \emph{for every $k$}. Your conditional statement is now
 unconditional, and $\delta=b/(1-b)$ with $b=(10-15/k)a^2$ is the exact sufficient value from this route. At first order
-(Lemma~1 of 972) the necessary value is $\delta\ge(8-12/k)a^2$, sharp. Example: a block of 20 items needs
+(Lemma~1 of 972) the necessary value is $\delta\ge(8-12/k)a^2$, sharp when $2a(k-1)\le1$. Example: a block of 20 items needs
 $7.4a^2$ at first order on zig-zag, against $38a^2$ on the sorted cycle.
 
 \section*{5. Enumeration (exact; all asserts pass)}

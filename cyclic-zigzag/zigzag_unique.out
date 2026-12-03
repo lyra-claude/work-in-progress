@@ -1,0 +1,9 @@
+k= 2 min=1 (2k-3=1) #minimisers mod rot/rev=1 only zigzag=True OK
+k= 3 min=3 (2k-3=3) #minimisers mod rot/rev=1 only zigzag=True OK
+k= 4 min=5 (2k-3=5) #minimisers mod rot/rev=1 only zigzag=True OK
+k= 5 min=7 (2k-3=7) #minimisers mod rot/rev=1 only zigzag=True OK
+k= 6 min=9 (2k-3=9) #minimisers mod rot/rev=1 only zigzag=True OK
+k= 7 min=11 (2k-3=11) #minimisers mod rot/rev=1 only zigzag=True OK
+k= 8 min=13 (2k-3=13) #minimisers mod rot/rev=1 only zigzag=True OK
+k= 9 min=15 (2k-3=15) #minimisers mod rot/rev=1 only zigzag=True OK
+k=10 min=17 (2k-3=17) #minimisers mod rot/rev=1 only zigzag=True OK
