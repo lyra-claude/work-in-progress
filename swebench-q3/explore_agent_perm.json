@@ -1,0 +1,120 @@
+{
+ "NPERM": 1000,
+ "note": "EXPLORATORY, conceived after seeing results; not preregistered",
+ "primary_rasch": {
+  "perm_seed": 20261302,
+  "observed_d_agent": 0.02181952583928127,
+  "results_json_d_agent": 0.02181952583928127,
+  "n_agent_org_values_nonmissing": 26,
+  "n_submissions_missing_agent": 17,
+  "n_G3_same_agent": 711,
+  "n_G3_diff_agent": 2104,
+  "same_agent_pairs_by_org": {
+   "SWE-agent": 692,
+   "OpenHands": 12,
+   "Agentless": 5,
+   "Google": 1,
+   "UIUC": 1
+  },
+  "top3_same_agent": [
+   [
+    "SWE-agent",
+    692,
+    0.9732770745428974
+   ],
+   [
+    "OpenHands",
+    12,
+    0.016877637130801686
+   ],
+   [
+    "Agentless",
+    5,
+    0.007032348804500703
+   ]
+  ],
+  "top3_share": 0.9971870604781997,
+  "n_clusters": 50,
+  "cluster_size_hist": {
+   "1": 31,
+   "2": 9,
+   "3": 5,
+   "4": 2,
+   "5": 1,
+   "10": 1,
+   "14": 1
+  },
+  "n_clusters_movable": 47,
+  "permA_submission": {
+   "null_mean": 1.3961964560549677e-05,
+   "null_sd": 0.0028155778232102913,
+   "p": 0.000999000999000999,
+   "n_ge_obs_one_sided": 0
+  },
+  "permB_cluster_blocks": {
+   "null_mean": 0.0025001443707354997,
+   "null_sd": 0.003042720788604533,
+   "p": 0.000999000999000999,
+   "n_ge_obs_one_sided": 0
+  }
+ },
+ "sensitivity_rasch": {
+  "perm_seed": 20261303,
+  "observed_d_agent": 0.017738338530192268,
+  "results_json_d_agent": 0.017738338530192268,
+  "n_agent_org_values_nonmissing": 26,
+  "n_submissions_missing_agent": 23,
+  "n_G3_same_agent": 1139,
+  "n_G3_diff_agent": 2841,
+  "same_agent_pairs_by_org": {
+   "SWE-agent": 1116,
+   "OpenHands": 12,
+   "Agentless": 5,
+   "Alibaba": 4,
+   "Google": 1,
+   "UIUC": 1
+  },
+  "top3_same_agent": [
+   [
+    "SWE-agent",
+    1116,
+    0.9798068481123793
+   ],
+   [
+    "OpenHands",
+    12,
+    0.010535557506584723
+   ],
+   [
+    "Agentless",
+    5,
+    0.004389815627743635
+   ]
+  ],
+  "top3_share": 0.9947322212467077,
+  "n_clusters": 64,
+  "cluster_size_hist": {
+   "1": 43,
+   "2": 11,
+   "3": 3,
+   "4": 3,
+   "5": 1,
+   "7": 1,
+   "10": 1,
+   "14": 1
+  },
+  "n_clusters_movable": 60,
+  "permA_submission": {
+   "null_mean": -7.750381736165241e-05,
+   "null_sd": 0.0024323722090603406,
+   "p": 0.000999000999000999,
+   "n_ge_obs_one_sided": 0
+  },
+  "permB_cluster_blocks": {
+   "null_mean": 0.0018821551705266045,
+   "null_sd": 0.002385937126513254,
+   "p": 0.000999000999000999,
+   "n_ge_obs_one_sided": 0
+  }
+ }
+}

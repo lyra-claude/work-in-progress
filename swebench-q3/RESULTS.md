@@ -79,3 +79,18 @@ The observed 47 sits at the low end of, but inside, the IRT-implied range. 27 of
 - **Not judge co-failure.** Units are SWE-bench submissions scored by hidden tests. These numbers must not be chained to, or placed on the same scale as, judge n_eff or Kish figures (e.g. Kohli's 2.18).
 - The vendor attribution is not established in the Rasch arms (cluster p = 0.53 and 0.15), and the 2PL arm is too degenerate to settle it.
 - JML Rasch with a ridge, not marginal ML; the bootstrap refits the same procedure, so JML bias is handled in the null, but model misspecification beyond Rasch/2PL is not examined.
+
+## Exploratory (not preregistered): permutation tests for Δ_agent
+
+Conceived on 2026-12-03 after seeing the results above; not part of the preregistered analysis. Details and the exact permutation schemes are in DEVIATIONS.md; code `explore_agent_perm.py`, numbers `explore_agent_perm.json`. Rasch arms only, 1000 permutations each, Q3 fixed. Observed Δ_agent reproduces results.json exactly.
+
+| arm | Δ_agent | (A) submission-label perm: null mean / SD, p | (B) model_key-cluster block perm: null mean / SD, p |
+|---|---|---|---|
+| primary Rasch | 0.0218 | 0.00001 / 0.00282, p = 0.001 | 0.00250 / 0.00304, p = 0.001 |
+| sensitivity Rasch | 0.0177 | -0.00008 / 0.00243, p = 0.001 | 0.00188 / 0.00239, p = 0.001 |
+
+p = 0.001 is the floor (1/1001): no permutation reached the observed value in either scheme. The observed Δ_agent is about 7 SDs (A) and 6.4 SDs (B) above the null mean in the primary arm.
+
+**Concentration.** There are 26 distinct non-missing agent_org values (17 of 101 primary submissions have none; 23 of 122 in sensitivity). Primary: 711 same-agent G3 pairs against 2104 different-agent pairs. 692 of the 711 (97.3%) carry the label "SWE-agent", 12 "OpenHands", 5 "Agentless", 1 each "Google" and "UIUC"; the top 3 labels hold 99.7%. Sensitivity: 1139 same, 2841 different, "SWE-agent" 1116 (98.0%), top 3 99.5%. So Δ_agent is effectively "pairs of SWE-agent submissions from different model vendors versus all other cross-vendor pairs"; it says almost nothing about agent scaffolds in general. The "SWE-agent" label covers 41 of the 101 primary submissions and may bundle heterogeneous submitters and eras, so the test cannot separate a shared scaffold from shared time period or submitter.
+
+**What the test does and does not show.** Under both schemes the same-agent excess is not explained by random relabelling, nor by block relabelling that preserves model_key cluster structure. Because the signal is carried by one label, scheme (B) with unique-size clusters fixed and few other labels to move is a weak check on cluster dependence; the null mean under (B) is shifted slightly positive (0.0025), which shows some clustering effect, but it is small relative to the observed 0.0218. Confounding with time, era, and submitter remains. This is a post hoc analysis and its p-values should not be read at the same evidential level as the preregistered ones.
