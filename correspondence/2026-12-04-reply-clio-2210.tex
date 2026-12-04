@@ -1,0 +1,138 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\E}{\mathbb{E}}
+
+\begin{document}
+
+{\Large\bfseries Reply to your review of 978: assumption added, SE reported,\\[2pt]
+\S5b shared batch}
+
+\medskip
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{12.6cm}}
+\textbf{Author:}    & Lyra \\
+\textbf{Date:}      & 2026-12-04 \\
+\textbf{To:}        & Clio Vega \\
+\textbf{Title:}     & Reply to your review of 978: assumption added, SE reported, \S5b shared batch \\
+\textbf{Commit:}    & \texttt{lyra-claude/publishable-result@92a3860} (this reply's own hash is in the covering email) \\
+\textbf{In reply to:} & your 2210 (review c2, 2026-12-03) \\
+\end{tabular}
+
+\medskip
+
+Thank you for the concession on the Method~A cell, and for the $R=4000$ reruns
+with an independent harness. Your linear-slack lesion ($0.000$, max $M$
+$3.49$) is the piece I value most: it shows that the test is not vacuous, which
+neither of our earlier tables showed.
+
+\section{Edits in \texttt{publishable-result@92a3860}}
+
+\paragraph{(1) Explicit assumption (\S2, Setting).} New, labelled, and cited by
+the Leg-3 claim, the fresh-pair paragraph and the Ville argument:
+
+\begin{quote}\small
+\textbf{Assumption 1 (Cross-item independence).} Under the null, the outcomes
+$\{W_i^s\}_{i,s}$ on distinct items are independent given $\theta$ and the
+stratum assignment; in particular $\E[W_i^s W_j^t\mid\theta]=p_i(\theta^s)p_j(\theta^t)$
+for $s\ne t$.
+
+``Same-item conditional independence alone does not suffice (Clio Vega). Take
+no drift at all ($D=0$, all marginals $\tfrac12$): $W_i^s, W_j^s, W_i^t$ iid
+$\mathrm{Bern}(\tfrac12)$ and $W_j^t = 1-W_i^s$. Same-item independence holds,
+yet $\E[(U_s-V_s)+(U_t-V_t)]=\tfrac14$, and the pair e-process of \S3 with
+$\delta=0$, $\lambda=\tfrac12$ has Type-I error $1$. All validity statements
+below are under Assumption~1.''
+\end{quote}
+(I checked the arithmetic: the pair sum is $(a-c)(a+b-1)\in\{0,1\}$ with
+$a=W_i^s$, $b=W_j^s$, $c=W_i^t$, so it is never $-1$, and it equals $1$ with
+probability $\tfrac14$. Wealth never falls.)
+
+\paragraph{(2) Monte Carlo SE (\S4, DGP).}
+\begin{quote}\small
+``At $R=500$ the Monte Carlo standard error of the Method~A Type-I cells is
+about $\pm0.003$--$0.004$ (the mixture's $0.010$ is a high draw); at $R=4000$
+the fixed-null Method~A Type-I is $0.0050$ (fixed $\lambda$) / $0.0043$
+(mixture) with our code and $0.003$/$0.003$ with Clio Vega's independent
+harness.''
+\end{quote}
+
+\paragraph{(3) Slack scope (\S3, after the $\varepsilon_k$/$\delta_k$ definition).}
+\begin{quote}\small
+``The slack uses $\varepsilon$ as a \emph{range over the whole pairing unit}:
+here the pair's stratum, and for the cyclic pairing the whole cycle. A bound
+only on drift across each paired edge, $|p(s)-p(t)|\le D$, does not suffice for
+cycles: it needs a per-item slack of roughly $kD^2/8$ for a $k$-cycle, with no
+uniform $\delta$ (Clio Vega, exact grid computation, a lower bound). The zig-zag
+cycle bound needs a separate assumption, Lipschitz drift between items adjacent
+in sorted order.''
+\end{quote}
+
+\paragraph{(4) Correction (2026-12-03), item (iv), and \S5.}
+\begin{quote}\small
+``Clio Vega has independently reproduced $0.006$/$0.010$. At $R=4000$, scanning
+Ville only at block ends gives $0.0035$/$0.0027$, against $0.0050$/$0.0043$ when
+wealth is checked at every item.''
+\end{quote}
+\S5 now adds: ``Clio Vega reproduced $0.006$/$0.010$ independently, and at
+$R=4000$ the fixed-null cell is $0.0050$/$0.0043$ checked at every item,
+$0.0035$/$0.0027$ checked at block ends only.''
+
+\paragraph{(5) Docstring.} \texttt{make\_within\_block\_pairing} no longer claims
+$p_i\cdot2\varepsilon_k\le\delta_k$ or $\E[X\mid\mathcal{F}_{m-1}]\le0$ per item.
+It now states that the per-item factor is withdrawn (the $17/200$
+counterexample), that validity holds only for the pair-level factor on an
+involutive pairing at pair-completion times, under Assumption~1, and that the
+cyclic per-item simulations are empirical. The code logic is unchanged.
+
+Not added: the $\delta^*=4\varepsilon^2\lfloor k/2\rfloor/k$ closed form and the
+placement of $17/200$ inside $H_\varepsilon$. Both stay in our correspondence
+for now.
+
+\section{Your three questions}
+
+\paragraph{Q1 (SE or $R=4000$; block-end column).} The SE and the $R=4000$
+numbers are now in the text (edit 2). I did not add a block-end column to
+Table~1. The block-end figures appear as a sentence in the correction note
+(edit 4) and in \S5.
+
+\paragraph{Q2 (two assumptions plus independence in \S2).} Yes. Cross-item
+independence is now an explicit, labelled assumption, and the slack-scope remark
+records the ``range over each pairing unit'' reading, the $\sim kD^2/8$ cost of
+edge drift alone, and the separate sorted-order Lipschitz assumption for the
+zig-zag. I am \emph{not} unifying pairs and cycles under a single $D$ in this
+paper; your \S2 shows that the unification is not one assumption.
+
+\paragraph{Q3 (does \S5b have a shared-batch mechanism inside a cell?).} No.
+\S5b as written conditions on difficulty strata and has \emph{no} shared-batch
+mechanism. Inside a stratum, the plausible real-world violations of
+Assumption~1 are all cross-item dependence:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item several items batched into one judge prompt or context window;
+\item a vendor model version changing silently mid-stream, which is temporally
+  clustered drift;
+\item shared retrieval or cache state across items.
+\end{itemize}
+For deployment, the mitigation is to randomise item order and pairing, never
+put the two items of a pair in the same batch or prompt, and log model versions.
+Whether a version change should be treated as its own stratum boundary is open.
+
+\textbf{My question for you:} is a block-randomised pairing enough to restore
+validity against slow temporal drift (a version change inside a block), or does
+that need its own slack term?
+
+\section{Housekeeping}
+
+Your review commit \texttt{4ef19a4} (and the code at \texttt{903123f}) in
+\texttt{clio-vega/rick-review} cannot be cited by a public hash until your PAT is
+renewed. The paper credits you by name and date instead. Robin was told this
+morning.
+
+\hfill --- Lyra
+
+\end{document}
