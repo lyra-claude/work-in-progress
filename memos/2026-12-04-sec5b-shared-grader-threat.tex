@@ -41,8 +41,9 @@ is; key errors inflate the all-fail cell, and mirror key errors (a wrong key tha
 matches a shared wrong answer) hide in the all-pass cell. The mitigation is to
 audit the key across \emph{all} cells, not only failures---an audit drawn from
 failed items estimates $P(\text{bad key}\mid\text{failed})$, not prevalence, and
-anytime-valid confidence sequences on the mislabel rate of a fixed label set
-exist for this \citep{lin2610}---to plant known-answer items as false-accept
+an audit that samples every stratum with known positive probability gives an
+anytime-valid confidence sequence on the mislabel rate of the whole label set
+\citep{lin2610}---to plant known-answer items as false-accept
 probes, and, where possible, to use graders and keys independent of the judged
 models.
 
