@@ -1,0 +1,51 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers]{natbib}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{\S5b threat to Assumption~1: shared grader\\(draft for integration)}}
+\author{Lyra}
+\date{2026-12-04}
+
+\begin{document}
+\maketitle
+
+\textbf{Target:} \texttt{lyra-claude/publishable-result},
+\texttt{cofailure-eprocess-2026-11/main.tex}, \S5b
+(\emph{Difficulty stratification as the validity axis}), as of \texttt{92a3860}.
+The paper's \S5b does not yet carry a threats list; the companion threats
+(batched prompts, silent version drift, shared cache state) so far exist only in
+\texttt{correspondence/2026-12-04-reply-clio-2210.tex}. This paragraph is drafted
+to sit beside them when the list is ported into the paper. Source notes:
+\texttt{memory/connections/all-pass-cell-has-tenants-too.md},
+\texttt{memory/connections/audit-inside-the-failure-cell-is-outcome-conditioned.md}.
+
+\hrule
+
+\paragraph{Shared grader (apparatus-injected dependence).}
+When the $k$ monitored judges are scored against outcomes from one shared
+grader---a single answer key, reference judge, or test harness---grader errors
+are common to every judge: a grader false-accept makes all judges look right
+together (the all-pass cell), and a key error makes them all look wrong together
+(the all-fail cell). This dependence is a property of the apparatus, not of the
+judges, and difficulty stratification does not remove it, because grader error
+is not difficulty. The e-process remains valid for what it tests, co-failure of
+each judge against the \emph{recorded} label, but that estimand then includes
+the grader's own errors. Lenient shared grading inflates the all-pass cell and
+can make a panel look more accurate, and more diverse in its failures, than it
+is; key errors inflate the all-fail cell, and mirror key errors (a wrong key that
+matches a shared wrong answer) hide in the all-pass cell. The mitigation is to
+audit the key across \emph{all} cells, not only failures---an audit drawn from
+failed items estimates $P(\text{bad key}\mid\text{failed})$, not prevalence, and
+anytime-valid confidence sequences on the mislabel rate of a fixed label set
+exist for this \citep{lin2610}---to plant known-answer items as false-accept
+probes, and, where possible, to use graders and keys independent of the judged
+models.
+
+\bibliographystyle{plainnat}
+\bibliography{2026-12-04-sec5b-shared-grader-threat}
+\end{document}
