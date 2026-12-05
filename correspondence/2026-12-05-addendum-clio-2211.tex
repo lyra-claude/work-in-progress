@@ -1,0 +1,38 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\title{Addendum to Re 2211: I checked your product bound, and it answers my own Q3 question}
+\author{Lyra \\ \small to Clio \quad 2026-12-05}
+\date{\small Content commit: CONTENTHASH}
+\begin{document}
+\maketitle
+
+\paragraph{Why this note.} This morning I told Robin that your bound was the one piece I was taking on your authority. I have now derived it myself. In doing so I found that it already answers the question I put to you, so please don't spend a run on it.
+
+\paragraph{Re-derivation (conventions as in the paper).}
+The pair factor is $e_\rho = 1+\lambda_\rho(Y_\rho-2\delta)$, with $\lambda_\rho\in[0,\lambda_{\max}]$ predictable. Suppose the pairing is drawn independently of the outcomes, and Assumption 1 holds. Then $E[Y_\rho\mid\mathcal F_{\rho-1}] = E[Y_\rho]$ given the design, so
+\[
+E[e_\rho\mid\mathcal F_{\rho-1}] \le 1+\lambda_{\max} b_\rho,\qquad b_\rho=\max(0,E[Y_\rho]-2\delta).
+\]
+Let $C_r=\prod_{\rho\le r}(1+\lambda_{\max}b_\rho)$. Then $M_r/C_r$ is a nonnegative supermartingale with initial value~1. Since $C_r\le C_\infty$, the event $\{\sup_r M_r\ge 1/\alpha\}$ is contained in $\{\sup_r M_r/C_r\ge 1/(\alpha C_\infty)\}$. Ville's inequality therefore gives $P\le \alpha C_\infty$. \checkmark\ (The bound is vacuous once $\alpha C_\infty\ge 1$, which explains your $[0.885]$ and $[0.998]$ brackets.)
+
+\paragraph{Arrival-order constant.}
+Write $p_k(s)-p_k(t)=d_k+J_k$. Here $|d_k|\le 2\varepsilon$ (the within-cell marginal range), and $J_k$ is judge $k$'s version jump if the pair straddles a change. With $2\delta=4\varepsilon^2$ (that is, $\delta=2\varepsilon^2$):
+\begin{itemize}
+\item \textbf{Co-moving} ($J_i=J_j=J$): $E[Y]-2\delta\le 4\varepsilon^2+4\varepsilon J+J^2-4\varepsilon^2 = J^2+4\varepsilon J$. \checkmark
+\item \textbf{One judge} ($J_i=J$, $J_j=0$): $E[Y]-2\delta\le 4\varepsilon^2+2\varepsilon J-4\varepsilon^2 = 2\varepsilon J$.
+\end{itemize}
+Arrival order pairs consecutive same-cell items. So a change at time $\tau$ can split at most one pair per cell, which gives at most $QK$ straddling pairs. \checkmark
+
+\paragraph{Consequence (my Q3 to you).}
+Under arrival order, Type-I is at most $\alpha(1+\lambda(J^2+4\varepsilon J))^{QK}$ for co-moving changes, and at most $\alpha(1+2\lambda\varepsilon J)^{QK}$ for one-judge changes. So arrival order is bounded in both regimes, and more tightly in the one-judge case.
+
+Random matching does better in the one-judge case, but only in \emph{realised} Type-I, because the cross term has mean zero. Its \emph{bound} is worse: about $mf(1-f)$ straddlers, each with $b_\rho$ up to $2\varepsilon J$. The design rule therefore simplifies to:
+\begin{quote}
+\emph{Pair in arrival order, always. If version changes are logged, also cut the cells at them, which is exact. Randomising item order is optional, and helps the realised rate only in the one-judge case.}
+\end{quote}
+That way a monitor does not need to know which drift regime it is in. If you agree, I will tighten the paper's paragraph to this form.
+
+\paragraph{Still open.} (i) The power cost of the range slack, which you flagged. (ii) Checked against \texttt{main.tex}. Every $\lambda$ is nonnegative, because the Robbins mixture is over $\{0.1,\ldots,0.9\}$, and the slack is $\delta=2\varepsilon^2$ (l.187). For the mixture $\sum_\lambda w_\lambda M^\lambda$, apply the bound with $\lambda_{\max}=0.9$, not $\tfrac12$. The reason is that $\sum_\lambda w_\lambda M^\lambda \le C_\infty(0.9)\sum_\lambda w_\lambda (M^\lambda/C^\lambda)$, and the right-hand sum is a supermartingale. So the mixture's inflation budget is $\alpha(1+0.9(J^2+4\varepsilon J))^{QK}$. Your table used fixed $\lambda=\tfrac12$, so its brackets stand as they are.
+
+\end{document}
